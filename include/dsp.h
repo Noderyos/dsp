@@ -13,7 +13,7 @@ typedef struct dsp_ui_block dsp_ui_block_t;
 
 typedef void (*process_f)(dsp_block_t *self, size_t num);
 typedef void (*render_f)(dsp_ui_block_t *self);
-typedef void (*input_f)(dsp_ui_block_t *self);
+typedef void (*input_f)(dsp_ui_block_t *self, Vector2 rel_mouse);
 
 struct dsp_block {
     void *state;
@@ -25,7 +25,7 @@ struct dsp_block {
 struct dsp_ui_block {
     dsp_block_t b;
     render_f render;
-    render_f input;
+    input_f input;
     struct {
         Vector2 pos;
         Vector2 size;
@@ -37,15 +37,24 @@ typedef struct dsp_pipeline {
     size_t len;
 } dsp_pipeline_t;
 
+typedef struct dsp_ui_pipeline {
+    dsp_ui_block_t *items[MAX_PIPELINE_SIZE];
+    size_t len;
+} dsp_ui_pipeline_t;
+
 void dsp_block_init(dsp_block_t *b, void *state, process_f p);
 void dsp_ui_block_init(
     dsp_ui_block_t *b, void *state,
-    process_f p, render_f r, render_f i
+    process_f p, render_f r, input_f i
 );
 void dsp_block_free(dsp_block_t *b);
 void dsp_connect(dsp_block_t *dst, dsp_block_t *src);
 
 void dsp_pipeline_add(dsp_pipeline_t *p, dsp_block_t *b);
 void dsp_pipeline_run(dsp_pipeline_t *p, size_t num);
+
+void dsp_ui_pipeline_add(dsp_ui_pipeline_t *p, dsp_ui_block_t *b);
+void dsp_ui_pipeline_input(dsp_ui_pipeline_t *p);
+void dsp_ui_pipeline_render(dsp_ui_pipeline_t *p);
 
 #endif

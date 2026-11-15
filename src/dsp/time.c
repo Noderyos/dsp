@@ -55,23 +55,6 @@ void dsp_time_render(dsp_ui_block_t *self) {
     }
 }
 
-void dsp_time_input(dsp_ui_block_t *self) {
-    Vector2 p = GetMousePosition();
-    if (p.x < self->ui.pos.x || p.x > self->ui.pos.x+self->ui.size.x ||
-        p.y < self->ui.pos.y || p.y > self->ui.pos.y+self->ui.size.y) return;
-
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-        Vector2 m = GetMouseDelta();
-        if (IsKeyDown(KEY_LEFT_SHIFT)) {
-            self->ui.size.x += m.x;
-            self->ui.size.y += m.y;
-        } else {
-            self->ui.pos.x += m.x;
-            self->ui.pos.y += m.y;
-        }
-    }
-}
-
 dsp_ui_block_t dsp_create_time(size_t num) {
     dsp_ui_block_t b;
 
@@ -79,6 +62,6 @@ dsp_ui_block_t dsp_create_time(size_t num) {
     state->num = num;
     state->hist = calloc(num, sizeof(*state->hist));
 
-    dsp_ui_block_init(&b, state, dsp_time_process, dsp_time_render, dsp_time_input);
+    dsp_ui_block_init(&b, state, dsp_time_process, dsp_time_render, NULL);
     return b;
 }

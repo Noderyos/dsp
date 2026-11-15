@@ -3,6 +3,8 @@
 #include <assert.h>
 #include <stdlib.h>
 
+#include "raymath.h"
+
 void dsp_block_init(dsp_block_t *b, void *state, process_f p) {
     b->state = state;
     b->process = p;
@@ -11,7 +13,7 @@ void dsp_block_init(dsp_block_t *b, void *state, process_f p) {
 
 void dsp_ui_block_init(
     dsp_ui_block_t *b, void *state,
-    process_f p, render_f r, render_f i
+    process_f p, render_f r, input_f i
 ) {
     b->b.state = state;
     b->b.process = p;
@@ -42,4 +44,38 @@ void dsp_pipeline_add(dsp_pipeline_t *p, dsp_block_t *b) {
 void dsp_pipeline_run(dsp_pipeline_t *p, size_t num) {
     for (size_t i = 0; i < p->len; i++)
         p->items[i]->process(p->items[i], num);
+}
+
+void dsp_ui_pipeline_add(dsp_ui_pipeline_t *p, dsp_ui_block_t *b) {
+    assert(p->len < MAX_PIPELINE_SIZE);
+    p->items[p->len++] = b;
+}
+
+void dsp_ui_pipeline_input(dsp_ui_pipeline_t *p) {
+    for (size_t i = 0; i < p->len; i++) {
+        dsp_ui_block_t *self = p->items[i];
+        Vector2 pos = GetMousePosition();
+        if (pos.x < self->ui.pos.x || pos.x > self->ui.pos.x+self->ui.size.x ||
+            pos.y < self->ui.pos.y || pos.y > self->ui.pos.y+self->ui.size.y) continue;
+
+        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+            Vector2 m = GetMouseDelta();
+            if (IsKeyDown(KEY_LEFT_SHIFT)) {
+                self->ui.size.x += m.x;
+                self->ui.size.y += m.y;
+                if (self->ui.size.x < 100) self->ui.size.x = 100;
+                if (self->ui.size.y < 100) self->ui.size.y = 100;
+            } else {
+                self->ui.pos.x += m.x;
+                self->ui.pos.y += m.y;
+            }
+        }
+        Vector2 rel_mouse_pos = Vector2Subtract(pos, self->ui.pos);
+        if (p->items[i]->input) p->items[i]->input(p->items[i], rel_mouse_pos);
+    }
+}
+
+void dsp_ui_pipeline_render(dsp_ui_pipeline_t *p) {
+    for (size_t i = 0; i < p->len; i++)
+        p->items[i]->render(p->items[i]);
 }
