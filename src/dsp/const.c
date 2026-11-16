@@ -5,11 +5,10 @@
 #include <string.h>
 
 #include "raylib.h"
-#include "raymath.h"
 
 typedef struct dsp_const_state {
     size_t num;
-    float *hist;
+    float complex *hist;
 } dsp_const_state_t;
 
 void dsp_const_process(dsp_block_t *self, size_t num) {
@@ -33,8 +32,8 @@ void dsp_const_render(dsp_ui_block_t *self) {
         self->ui.size.x/2, self->ui.size.y/2, WHITE);
 
     for (size_t i = 0; i < s->num; i++) {
-        float dy = 0;
-        float dx = s->hist[i];
+        float dy = cimagf(s->hist[i]);
+        float dx = crealf(s->hist[i]);
         float x = self->ui.size.x/2*(dx/2 + 1);
         float y = self->ui.size.y/2*(dy/2 + 1);
         DrawCircle(x, y, 2, GREEN);

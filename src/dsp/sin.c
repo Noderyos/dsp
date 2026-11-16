@@ -17,7 +17,7 @@ void dsp_sin_process(dsp_block_t *self, size_t num) {
     dsp_sin_state_t *state = self->state;
 
     for (size_t i = 0; i < num; ++i) {
-        self->out[i] = sinf(2*M_PI*state->phase);
+        self->out[i] = cosf(2*M_PI*state->phase) + I * sinf(2*M_PI*state->phase);
         state->phase += state->freq / state->samplerate;
         if (state->phase > 1) state->phase -= 1;
     }

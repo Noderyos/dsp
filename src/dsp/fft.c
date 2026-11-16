@@ -14,7 +14,7 @@
 typedef struct dsp_fft_state {
     size_t num;
     int samplerate;
-    float *hist;
+    float complex *hist;
     float *win;
     float *re;
     float *im;
@@ -80,17 +80,17 @@ void dsp_fft_process(dsp_block_t *self, size_t num) {
     }
 
     for (size_t i = 0; i < s->num; i++) {
-        s->re[i] = s->hist[i] * s->win[i];
-        s->im[i] = 0.0f;
+        s->re[i] = crealf(s->hist[i]) * s->win[i];
+        s->im[i] = cimagf(s->hist[i]) * s->win[i];
     }
 
     fft_radix2(s->re, s->im, s->num);
 
-    float norm = 4.0f / (float)s->num;
+    float norm = 2.0f / (float)s->num;
 
-    for (size_t i = 0; i < s->num / 2; i++) {
-        float mag = hypotf(s->re[i], s->im[i]) * norm;
-        if (i == 0) mag *= 0.5f;
+    for (size_t i = 0; i < s->num; i++) {
+        size_t j = (i + s->num / 2) % s->num;
+        float mag = hypotf(s->re[j], s->im[j]) * norm;
 
         float pwr = mag * mag;
         s->pwr[i] += s->alpha * (pwr - s->pwr[i]);
@@ -118,7 +118,7 @@ void dsp_fft_render(dsp_ui_block_t *self) {
 
     DrawRectangleLines(px, py, pw, ph, WHITE);
 
-    size_t bins = s->num / 2;
+    size_t bins = s->num;
     if (bins < 2) return;
 
     Vector2 prev = {0};
@@ -144,7 +144,7 @@ void dsp_fft_render(dsp_ui_block_t *self) {
         float cx = s->hover.x;
         DrawLine(cx, py, cx, py + ph, WHITE);
 
-        float norm_freq = 0.5f * (float)bin / (float)bins;
+        float norm_freq = ((float)bin / (float)bins) - 0.5f;
         const char *label = TextFormat("%.3fHz | %.1fdB", norm_freq*s->samplerate, s->db[bin]);
         DrawText(label, px + 4, py + 4, 20, WHITE);
     }
@@ -172,8 +172,8 @@ dsp_ui_block_t dsp_create_fft(int samplerate, size_t num) {
     state->win = calloc(num, sizeof(*state->win));
     state->re = calloc(num, sizeof(*state->re));
     state->im = calloc(num, sizeof(*state->im));
-    state->db = calloc(num / 2, sizeof(*state->db));
-    state->pwr = calloc(num / 2, sizeof(*state->pwr));
+    state->db = calloc(num, sizeof(*state->db));
+    state->pwr = calloc(num, sizeof(*state->pwr));
     state->alpha = 1.f;
     state->hover = (Vector2){ -1.0f, -1.0f };
 

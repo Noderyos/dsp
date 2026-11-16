@@ -1,6 +1,7 @@
 #ifndef DSP_H
 #define DSP_H
 
+#include <complex.h>
 #include <stddef.h>
 
 #include "raylib.h"
@@ -18,8 +19,8 @@ typedef void (*input_f)(dsp_ui_block_t *self, Vector2 rel_mouse);
 struct dsp_block {
     void *state;
     process_f process;
-    const float *in;
-    float *out;
+    const float complex *in;
+    float complex *out;
 };
 
 struct dsp_ui_block {

@@ -9,7 +9,7 @@
 
 typedef struct dsp_time_state {
     size_t num;
-    float *hist;
+    float complex *hist;
 } dsp_time_state_t;
 
 void dsp_time_process(dsp_block_t *self, size_t num) {
@@ -39,17 +39,23 @@ void dsp_time_render(dsp_ui_block_t *self) {
         WHITE
     );
 
-    float last_y = 0;
+    float last_y_re = 0;
+    float last_y_im = 0;
 
     for (size_t dx = 0; dx < self->ui.size.x; dx++) {
         float idx = (float)dx / self->ui.size.x * (s->num-1);
         int i_idx = (int)idx;
         float f_idx = idx - i_idx;
-        float v = (s->hist[i_idx] * (1-f_idx)) + (s->hist[i_idx+1] * f_idx);
-        float y = self->ui.size.y/2 * (1+v/2.f);
-        if (dx)
-            DrawLine(dx-1, last_y, dx, y, RED);
-        last_y = y;
+        float v_re = (crealf(s->hist[i_idx]) * (1-f_idx)) + (crealf(s->hist[i_idx+1]) * f_idx);
+        float v_im = (cimagf(s->hist[i_idx]) * (1-f_idx)) + (cimagf(s->hist[i_idx+1]) * f_idx);
+        float y_re = self->ui.size.y/2 * (1+v_re/2.f);
+        float y_im = self->ui.size.y/2 * (1+v_im/2.f);
+        if (dx) {
+            DrawLine(dx-1, last_y_re, dx, y_re, RED);
+            DrawLine(dx-1, last_y_im, dx, y_im, BLUE);
+        }
+        last_y_re = y_re;
+        last_y_im = y_im;
     }
 }
 
