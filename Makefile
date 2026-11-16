@@ -5,7 +5,7 @@ LDFLAGS = -lm -lraylib -lX11
 .PHONY: all
 all: dsp
 
-dsp: src/main.c src/dsp.c src/dsp/sin.c src/dsp/gain.c src/dsp/time.c src/dsp/const.c
+dsp: src/main.c src/dsp.c src/dsp/sin.c src/dsp/gain.c src/dsp/time.c src/dsp/const.c src/dsp/fft.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 clean:

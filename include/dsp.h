@@ -5,7 +5,7 @@
 
 #include "raylib.h"
 
-#define MAX_BLOCK_SIZE 1024
+#define MAX_BLOCK_SIZE 8192
 #define MAX_PIPELINE_SIZE 64
 
 typedef struct dsp_block dsp_block_t;
