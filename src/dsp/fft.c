@@ -100,11 +100,11 @@ void dsp_fft_process(dsp_block_t *self, size_t num) {
 
 void dsp_fft_render(dsp_ui_block_t *self) {
     dsp_fft_state_t *s = self->b.state;
-    DrawRectangleV(self->ui.pos, self->ui.size, GetColor(0x303030FF));
+    DrawRectangleV((Vector2){0, 0}, self->ui.size, GetColor(0x303030FF));
 
     float pad = 12.0f;
-    float px = self->ui.pos.x + pad;
-    float py = self->ui.pos.y + pad;
+    float px = pad;
+    float py = pad;
     float pw = self->ui.size.x - 2.0f * pad;
     float ph = self->ui.size.y - 2.0f * pad;
     if (pw <= 1.0f || ph <= 1.0f) return;
@@ -141,7 +141,7 @@ void dsp_fft_render(dsp_ui_block_t *self) {
         size_t bin = t * (bins - 1) + 0.5f;
         if (bin >= bins) bin = bins - 1;
 
-        float cx = self->ui.pos.x + s->hover.x;
+        float cx = s->hover.x;
         DrawLine(cx, py, cx, py + ph, WHITE);
 
         float norm_freq = 0.5f * (float)bin / (float)bins;

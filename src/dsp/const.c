@@ -26,20 +26,17 @@ void dsp_const_process(dsp_block_t *self, size_t num) {
 
 void dsp_const_render(dsp_ui_block_t *self) {
     dsp_const_state_t *s = self->b.state;
-    DrawRectangleV(self->ui.pos, self->ui.size, GetColor(0x303030FF));
-
-    int x = self->ui.pos.x;
-    int y = self->ui.pos.y;
+    DrawRectangleV((Vector2){0, 0}, self->ui.size, GetColor(0x303030FF));
 
     DrawRectangleLines(
-        x + self->ui.size.x/4, y + self->ui.size.y/4,
+        self->ui.size.x/4, self->ui.size.y/4,
         self->ui.size.x/2, self->ui.size.y/2, WHITE);
 
     for (size_t i = 0; i < s->num; i++) {
         float dy = 0;
         float dx = s->hist[i];
-        float x = self->ui.pos.x + self->ui.size.x/2*(dx/2 + 1);
-        float y = self->ui.pos.y + self->ui.size.y/2*(dy/2 + 1);
+        float x = self->ui.size.x/2*(dx/2 + 1);
+        float y = self->ui.size.y/2*(dy/2 + 1);
         DrawCircle(x, y, 2, GREEN);
     }
 }

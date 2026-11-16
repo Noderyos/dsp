@@ -26,18 +26,16 @@ void dsp_time_process(dsp_block_t *self, size_t num) {
 
 void dsp_time_render(dsp_ui_block_t *self) {
     dsp_time_state_t *s = self->b.state;
-    DrawRectangleV(self->ui.pos, self->ui.size, GetColor(0x303030FF));
-
-    int x = self->ui.pos.x;
+    DrawRectangleV((Vector2){0, 0}, self->ui.size, GetColor(0x303030FF));
 
     DrawLine(
-        x, self->ui.pos.y + self->ui.size.y/4,
-        x+self->ui.size.x, self->ui.pos.y + self->ui.size.y/4,
+        0, self->ui.size.y/4,
+        self->ui.size.x, self->ui.size.y/4,
         WHITE
     );
     DrawLine(
-        x, self->ui.pos.y + 3*self->ui.size.y/4,
-        x+self->ui.size.x, self->ui.pos.y + 3*self->ui.size.y/4,
+        0, 3*self->ui.size.y/4,
+        self->ui.size.x, 3*self->ui.size.y/4,
         WHITE
     );
 
@@ -48,9 +46,9 @@ void dsp_time_render(dsp_ui_block_t *self) {
         int i_idx = (int)idx;
         float f_idx = idx - i_idx;
         float v = (s->hist[i_idx] * (1-f_idx)) + (s->hist[i_idx+1] * f_idx);
-        float y = self->ui.pos.y + self->ui.size.y/2 * (1+v/2.f);
+        float y = self->ui.size.y/2 * (1+v/2.f);
         if (dx)
-            DrawLine(x+dx-1, last_y, x+dx, y, RED);
+            DrawLine(dx-1, last_y, dx, y, RED);
         last_y = y;
     }
 }
