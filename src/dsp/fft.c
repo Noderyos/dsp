@@ -9,7 +9,7 @@
 #include "raymath.h"
 
 #define FFT_MIN_DB (-160.0f)
-#define FFT_MAX_DB 0.0f
+#define FFT_MAX_DB 160.0f
 
 typedef struct dsp_fft_state {
     size_t num;
@@ -21,6 +21,7 @@ typedef struct dsp_fft_state {
     float *db;
     float alpha;
     float *pwr;
+    float fft_min, fft_max;
     Vector2 hover;
 } dsp_fft_state_t;
 
@@ -110,10 +111,11 @@ void dsp_fft_render(dsp_ui_block_t *self) {
     if (pw <= 1.0f || ph <= 1.0f) return;
 
     Color grid_col = GetColor(0x484848FF);
-    for (float db = -20.0f; db > FFT_MIN_DB; db -= 20.0f) {
-        float t = (db - FFT_MIN_DB) / (FFT_MAX_DB - FFT_MIN_DB);
+    for (float db = s->fft_max; db > s->fft_min; db -= (s->fft_max-s->fft_min)/10) {
+        float t = (db - s->fft_min) / (s->fft_max - s->fft_min);
         float gy = py + ph * (1.0f - t);
         DrawLine(px, gy, px + pw, gy, grid_col);
+        DrawText(TextFormat("%ddB", (int)db), px+5, gy, 12, WHITE);
     }
 
     DrawRectangleLines(px, py, pw, ph, WHITE);
@@ -124,7 +126,7 @@ void dsp_fft_render(dsp_ui_block_t *self) {
     Vector2 prev = {0};
     for (size_t i = 0; i < bins; i++) {
         float norm_x = (float)i / (bins - 1);
-        float norm_y = Clamp((s->db[i] - FFT_MIN_DB) / (FFT_MAX_DB - FFT_MIN_DB), 0.0f, 1.0f);
+        float norm_y = Clamp((s->db[i] - s->fft_min) / (s->fft_max - s->fft_min), 0.0f, 1.0f);
 
         Vector2 cur = {
             px + norm_x * pw,
@@ -156,7 +158,13 @@ void dsp_fft_input(dsp_ui_block_t *self, Vector2 rel_mouse) {
 
     float wheel = GetMouseWheelMove();
     if (wheel != 0.0f) {
-        s->alpha = Clamp(s->alpha * (wheel > 0 ? 1.25f : 0.8f), 0.01f, 1.0f);
+        if (IsKeyDown(KEY_LEFT_SHIFT)) {
+            s->fft_min = Clamp(s->fft_min + wheel, FFT_MIN_DB, s->fft_max-1);
+        } else if (IsKeyDown(KEY_LEFT_CONTROL)) {
+            s->fft_max = Clamp(s->fft_max + wheel, s->fft_min+1, FFT_MAX_DB);
+        } else {
+            s->alpha = Clamp(s->alpha * (wheel > 0 ? 1.25f : 0.8f), 0.01f, 1.0f);
+        }
     }
 }
 
@@ -176,6 +184,8 @@ dsp_ui_block_t dsp_create_fft(int samplerate, size_t num) {
     state->pwr = calloc(num, sizeof(*state->pwr));
     state->alpha = 1.f;
     state->hover = (Vector2){ -1.0f, -1.0f };
+    state->fft_min = FFT_MIN_DB;
+    state->fft_max = FFT_MAX_DB;
 
     for (size_t i = 0; i < num; i++) {
         state->win[i] = 0.5f * (1.0f - cosf(2.0f * PI * (float)i/(num - 1)));
