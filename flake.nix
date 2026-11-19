@@ -29,6 +29,10 @@
 
         enableParallelBuilding = true;
 
+        buildInputs = with pkgs; [
+            libx11 raylib
+        ];
+
         installPhase = ''
           mkdir -p $out/bin
           cp dsp $out/bin/

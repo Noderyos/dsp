@@ -30,7 +30,7 @@ void dsp_rrc_process(dsp_block_t *self, size_t num) {
     }
 }
 
-void generate_rrc_taps(float *taps, int ntaps, float beta, float sps, int span) {
+void generate_rrc_taps(float *taps, int ntaps, float beta, float sps) {
     float energy = 0;
     int half = ntaps / 2;
     for (int i = 0; i < ntaps; i++) {
@@ -62,10 +62,10 @@ dsp_block_t dsp_create_rrc(float beta, float sps, int span) {
     int ntaps = span * sps;
     ntaps |= 1;
 
-    float *taps = calloc(sizeof(*taps), ntaps);
-    generate_rrc_taps(taps, ntaps, beta, sps, span);
+    float *taps = calloc(ntaps, sizeof(*taps));
+    generate_rrc_taps(taps, ntaps, beta, sps);
 
-    float complex *hist = calloc(sizeof(*hist), ntaps);
+    float complex *hist = calloc(ntaps, sizeof(*hist));
 
     state->taps = taps;
     state->hist = hist;

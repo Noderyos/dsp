@@ -9,4 +9,4 @@ dsp: src/main.c src/dsp.c src/dsp/sin.c src/dsp/gain.c src/dsp/time.c src/dsp/co
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 clean:
-	echo
+	rm -rf dsp

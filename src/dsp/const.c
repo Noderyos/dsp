@@ -41,6 +41,7 @@ void dsp_const_render(dsp_ui_block_t *self) {
 }
 
 void dsp_const_input(dsp_ui_block_t *self, Vector2 rel_mouse) {
+    (void) rel_mouse;
     if (self->ui.size.x < self->ui.size.y)
         self->ui.size.x = self->ui.size.y;
     else

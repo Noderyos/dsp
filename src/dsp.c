@@ -79,7 +79,6 @@ void dsp_ui_pipeline_input(dsp_ui_pipeline_t *p) {
 void dsp_ui_pipeline_render(dsp_ui_pipeline_t *p) {
     for (size_t i = 0; i < p->len; i++) {
         Vector2 pos = p->items[i]->ui.pos;
-        Vector2 size = p->items[i]->ui.size;
 
         rlPushMatrix();
         rlTranslatef(pos.x, pos.y, 0.0f);
