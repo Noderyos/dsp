@@ -2,11 +2,30 @@ CC = gcc
 CFLAGS = -Wall -Wextra -std=c99 -pedantic -Iinclude -Iraylib/include
 LDFLAGS = -lm -lraylib -lX11
 
+SRCS=\
+	src/main.c \
+	src/dsp.c \
+	src/dsp/const.c \
+	src/dsp/fft.c \
+	src/dsp/file.c \
+	src/dsp/gain.c \
+	src/dsp/rrc.c \
+	src/dsp/sin.c \
+	src/dsp/time.c \
+
+OBJS=$(patsubst %.c,obj/%.o,$(SRCS))
+
 .PHONY: all
 all: dsp
 
-dsp: src/main.c src/dsp.c src/dsp/sin.c src/dsp/gain.c src/dsp/time.c src/dsp/const.c src/dsp/fft.c src/dsp/file.c src/dsp/rrc.c
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+dsp: $(OBJS)
+	@echo "LD    $@"
+	@$(CC) -o $@ $^ $(LDFLAGS)
+
+obj/%.o: %.c
+	@mkdir -p $(dir $@)
+	@echo "CC    $<"
+	@$(CC) -c $(CFLAGS) -o $@ $^
 
 clean:
-	rm -rf dsp
+	rm -rf obj dsp
