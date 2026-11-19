@@ -1,7 +1,7 @@
 {
   description = "dsp build flake";
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
   };
 
   outputs =
@@ -28,10 +28,6 @@
         src = ./.;
 
         enableParallelBuilding = true;
-
-        patchPhase = ''
-           substituteInPlace Makefile "LDFLAGS = -lm -Lraylib/lib -l:libraylib.a -lX11" "LDFLAGS = -lm -lraylib -lX11"
-        '';
 
         installPhase = ''
           mkdir -p $out/bin
