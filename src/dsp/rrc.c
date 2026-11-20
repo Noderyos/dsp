@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SQ2 1.41421356237309504880
+#define SQ2 1.41421356237309504880f
 
 typedef struct dsp_rrc_state {
     float *taps;
@@ -23,8 +23,8 @@ void dsp_rrc_process(dsp_block_t *self, size_t num) {
 
         float re = 0, im = 0;
         for (int i = 0; i < s->ntaps; ++i) {
-            re += creal(s->hist[i]) * s->taps[i];
-            im += cimag(s->hist[i]) * s->taps[i];
+            re += crealf(s->hist[i]) * s->taps[i];
+            im += cimagf(s->hist[i]) * s->taps[i];
         }
         self->out[n] = re + im * I;
     }

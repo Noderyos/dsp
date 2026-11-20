@@ -9,7 +9,7 @@
 #include "raymath.h"
 
 #define FFT_MIN_DB (-160.0f)
-#define FFT_MAX_DB 160.0f
+#define FFT_MAX_DB 0.0f
 
 typedef struct dsp_fft_state {
     size_t num;

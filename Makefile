@@ -8,10 +8,11 @@ SRCS=\
 	src/dsp/const.c \
 	src/dsp/fft.c \
 	src/dsp/file.c \
-	src/dsp/gain.c \
+	src/dsp/agc.c \
 	src/dsp/rrc.c \
 	src/dsp/sin.c \
 	src/dsp/time.c \
+	src/dsp/costas.c \
 
 OBJS=$(patsubst %.c,obj/%.o,$(SRCS))
 
