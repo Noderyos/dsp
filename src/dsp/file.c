@@ -22,6 +22,6 @@ dsp_block_t dsp_create_file(const char *filename) {
     state->f = fopen(filename, "rb");
     assert(state->f != NULL && "Failed to open file");
 
-    dsp_block_init(&b, state, dsp_file_process);
+    dsp_block_init(&b, "file", state, dsp_file_process);
     return b;
 }

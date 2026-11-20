@@ -37,6 +37,6 @@ dsp_block_t dsp_create_costas(float loop_bw) {
     state->alpha = (2.f*sqrtf(2) * loop_bw) / (1.f + loop_bw * (loop_bw+sqrtf(2)));
     state->beta = (4.f * loop_bw * loop_bw) / (1.f + loop_bw * (loop_bw+sqrtf(2)));
 
-    dsp_block_init(&b, state, dsp_costas_process);
+    dsp_block_init(&b, "costas", state, dsp_costas_process);
     return b;
 }

@@ -2,23 +2,24 @@
 
 #include <assert.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/time.h>
 
 #include "raymath.h"
 #include "rlgl.h"
 
-void dsp_block_init(dsp_block_t *b, void *state, process_f p) {
+void dsp_block_init(dsp_block_t *b, const char *name, void *state, process_f p) {
+    strncpy(b->name, name, 15);
     b->state = state;
     b->process = p;
     b->out = calloc(MAX_BLOCK_SIZE, sizeof(*b->out));
 }
 
 void dsp_ui_block_init(
-    dsp_ui_block_t *b, void *state,
+    dsp_ui_block_t *b, const char *name, void *state,
     process_f p, render_f r, input_f i
 ) {
-    b->b.state = state;
-    b->b.process = p;
-    b->b.out = calloc(MAX_BLOCK_SIZE, sizeof(*b->b.out));
+    dsp_block_init(&b->b, name, state, p);
     b->render = r;
     b->input = i;
     b->ui.pos = (Vector2){.x = 0, .y = 0};
@@ -42,9 +43,19 @@ void dsp_pipeline_add(dsp_pipeline_t *p, dsp_block_t *b) {
     p->items[p->len++] = b;
 }
 
+long get_micros(void) {
+    struct timeval currentTime;
+    gettimeofday(&currentTime, NULL);
+    return currentTime.tv_sec * (int)1e6 + currentTime.tv_usec;
+}
+
 void dsp_pipeline_run(dsp_pipeline_t *p, size_t num) {
-    for (size_t i = 0; i < p->len; i++)
+    for (size_t i = 0; i < p->len; i++) {
+        long start = get_micros();
         p->items[i]->process(p->items[i], num);
+        long end = get_micros();
+        p->times[i] = 0.1f*(end - start) + 0.9f*p->times[i];
+    }
 }
 
 void dsp_ui_pipeline_add(dsp_ui_pipeline_t *p, dsp_ui_block_t *b) {
@@ -76,7 +87,7 @@ void dsp_ui_pipeline_input(dsp_ui_pipeline_t *p) {
     }
 }
 
-void dsp_ui_pipeline_render(dsp_ui_pipeline_t *p) {
+void dsp_ui_pipeline_render(dsp_ui_pipeline_t *p, dsp_pipeline_t *pp) {
     for (size_t i = 0; i < p->len; i++) {
         Vector2 pos = p->items[i]->ui.pos;
 
@@ -84,5 +95,20 @@ void dsp_ui_pipeline_render(dsp_ui_pipeline_t *p) {
         rlTranslatef(pos.x, pos.y, 0.0f);
         p->items[i]->render(p->items[i]);
         rlPopMatrix();
+    }
+
+    int start_y = GetScreenHeight() - 10 - pp->len*20;
+
+    DrawRectangle(10, start_y, 150, 10 + pp->len*20, Fade(BLACK, 0.8f));
+
+    long total = 0;
+    for (size_t i = 0; i < pp->len; i++) total += pp->times[i];
+
+    for (size_t i = 0; i < pp->len; i++) {
+        char *name = pp->items[i]->name;
+        long time = pp->times[i];
+
+        const char *text = TextFormat("%s: %.2f", name, (float)time/total);
+        DrawText(text, 10, start_y + i*20, 20, WHITE);
     }
 }

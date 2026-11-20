@@ -55,6 +55,6 @@ dsp_ui_block_t dsp_create_const(size_t num) {
     state->num = num;
     state->hist = calloc(num, sizeof(*state->hist));
 
-    dsp_ui_block_init(&b, state, dsp_const_process, dsp_const_render, dsp_const_input);
+    dsp_ui_block_init(&b, "const", state, dsp_const_process, dsp_const_render, dsp_const_input);
     return b;
 }

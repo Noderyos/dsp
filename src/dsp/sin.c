@@ -30,6 +30,6 @@ dsp_block_t dsp_create_sin(float freq, float samplerate) {
     state->freq = freq;
     state->samplerate = samplerate;
 
-    dsp_block_init(&b, state, dsp_sin_process);
+    dsp_block_init(&b, "sin", state, dsp_sin_process);
     return b;
 }

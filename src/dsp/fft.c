@@ -191,6 +191,6 @@ dsp_ui_block_t dsp_create_fft(int samplerate, size_t num) {
         state->win[i] = 0.5f * (1.0f - cosf(2.0f * PI * (float)i/(num - 1)));
     }
 
-    dsp_ui_block_init(&b, state, dsp_fft_process, dsp_fft_render, dsp_fft_input);
+    dsp_ui_block_init(&b, "fft", state, dsp_fft_process, dsp_fft_render, dsp_fft_input);
     return b;
 }

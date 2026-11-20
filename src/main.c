@@ -67,7 +67,7 @@ int main(void) {
 
         BeginDrawing();
         ClearBackground(GetColor(0x181818FF));
-        dsp_ui_pipeline_render(&ui_pipeline);
+        dsp_ui_pipeline_render(&ui_pipeline, &pipeline);
 
         DrawFPS(10, 10);
         if (underflow) {

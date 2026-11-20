@@ -66,6 +66,6 @@ dsp_ui_block_t dsp_create_time(size_t num) {
     state->num = num;
     state->hist = calloc(num, sizeof(*state->hist));
 
-    dsp_ui_block_init(&b, state, dsp_time_process, dsp_time_render, NULL);
+    dsp_ui_block_init(&b, "time", state, dsp_time_process, dsp_time_render, NULL);
     return b;
 }

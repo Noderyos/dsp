@@ -24,6 +24,6 @@ dsp_block_t dsp_create_agc(float rate) {
     dsp_agc_state_t *state = calloc(1, sizeof(*state));
     state->rate = rate;
 
-    dsp_block_init(&b, state, dsp_agc_process);
+    dsp_block_init(&b, "agc", state, dsp_agc_process);
     return b;
 }

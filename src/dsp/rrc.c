@@ -71,6 +71,6 @@ dsp_block_t dsp_create_rrc(float beta, float sps, int span) {
     state->hist = hist;
     state->ntaps = ntaps;
 
-    dsp_block_init(&b, state, dsp_rrc_process);
+    dsp_block_init(&b, "rrc", state, dsp_rrc_process);
     return b;
 }

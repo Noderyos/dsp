@@ -17,6 +17,7 @@ typedef void (*render_f)(dsp_ui_block_t *self);
 typedef void (*input_f)(dsp_ui_block_t *self, Vector2 rel_mouse);
 
 struct dsp_block {
+    char name[16];
     void *state;
     process_f process;
     const float complex *in;
@@ -35,6 +36,7 @@ struct dsp_ui_block {
 
 typedef struct dsp_pipeline {
     dsp_block_t *items[MAX_PIPELINE_SIZE];
+    long times[MAX_PIPELINE_SIZE];
     size_t len;
 } dsp_pipeline_t;
 
@@ -43,9 +45,9 @@ typedef struct dsp_ui_pipeline {
     size_t len;
 } dsp_ui_pipeline_t;
 
-void dsp_block_init(dsp_block_t *b, void *state, process_f p);
+void dsp_block_init(dsp_block_t *b, const char *name, void *state, process_f p);
 void dsp_ui_block_init(
-    dsp_ui_block_t *b, void *state,
+    dsp_ui_block_t *b, const char *name, void *state,
     process_f p, render_f r, input_f i
 );
 void dsp_block_free(dsp_block_t *b);
@@ -56,6 +58,6 @@ void dsp_pipeline_run(dsp_pipeline_t *p, size_t num);
 
 void dsp_ui_pipeline_add(dsp_ui_pipeline_t *p, dsp_ui_block_t *b);
 void dsp_ui_pipeline_input(dsp_ui_pipeline_t *p);
-void dsp_ui_pipeline_render(dsp_ui_pipeline_t *p);
+void dsp_ui_pipeline_render(dsp_ui_pipeline_t *p, dsp_pipeline_t *pp);
 
 #endif
