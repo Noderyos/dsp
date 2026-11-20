@@ -1,3 +1,5 @@
+#include <float.h>
+#include <math.h>
 #include <stdio.h>
 #include "raylib.h"
 
@@ -46,8 +48,21 @@ int main(void) {
     InitWindow(800, 600, "dsp");
     SetTargetFPS(200);
 
+    int underflow;
+    float real_rate = 0;
     while (!WindowShouldClose()) {
-        dsp_pipeline_run(&pipeline, 1000000*GetFrameTime());
+        underflow = 0;
+
+        int to_proc = 1000000*GetFrameTime();
+        if (to_proc >= MAX_BLOCK_SIZE) {
+            to_proc = MAX_BLOCK_SIZE - 1;
+            underflow = 1;
+        }
+        float ftime = GetFrameTime() > 0 ? GetFrameTime() : 0.0001;
+        real_rate = 0.1f*((float)to_proc/ftime) + (1.0-0.1f)*real_rate;
+
+        dsp_pipeline_run(&pipeline, to_proc);
+
         dsp_ui_pipeline_input(&ui_pipeline);
 
         BeginDrawing();
@@ -55,6 +70,10 @@ int main(void) {
         dsp_ui_pipeline_render(&ui_pipeline);
 
         DrawFPS(10, 10);
+        if (underflow) {
+            DrawText("UNDERFLOW !!", GetScreenWidth()-150, 10, 20, YELLOW);
+            DrawText(TextFormat("%.3fM", real_rate/1000000), GetScreenWidth()-150, 30, 20, YELLOW);
+        }
         EndDrawing();
     }
 
