@@ -12,6 +12,8 @@
 #include "dsp/rrc.h"
 #include "dsp/time.h"
 
+#define SAMPLERATE 1000000
+
 int main(void) {
     dsp_block_t file_b = dsp_create_file("input.cf32");
     dsp_block_t agc_b = dsp_create_agc(0.0001f);
@@ -20,7 +22,7 @@ int main(void) {
     dsp_ui_block_t time_b = dsp_create_time(1000);
     dsp_ui_block_t const_b = dsp_create_const(1000);
     const_b.ui.pos.y = 200;
-    dsp_ui_block_t fft_b = dsp_create_fft(1000000, 8192);
+    dsp_ui_block_t fft_b = dsp_create_fft(SAMPLERATE, 8192);
     fft_b.ui.pos.y = 400;
 
     dsp_connect(&agc_b, &file_b);
@@ -53,7 +55,7 @@ int main(void) {
     while (!WindowShouldClose()) {
         underflow = 0;
 
-        int to_proc = 1000000*GetFrameTime();
+        int to_proc = SAMPLERATE*GetFrameTime();
         if (to_proc >= MAX_BLOCK_SIZE) {
             to_proc = MAX_BLOCK_SIZE - 1;
             underflow = 1;

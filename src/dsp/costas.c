@@ -10,7 +10,7 @@ typedef struct dsp_costas_state {
     float alpha, beta;
 } dsp_costas_state_t;
 
-void dsp_costas_process(dsp_block_t *self, size_t num) {
+size_t dsp_costas_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_costas_state_t *state = self->state;
 
@@ -28,6 +28,7 @@ void dsp_costas_process(dsp_block_t *self, size_t num) {
         while (state->phase > 2*PI) state->phase -= 2*PI;
         while (state->phase < -2*PI) state->phase += 2*PI;
     }
+    return num;
 }
 
 dsp_block_t dsp_create_costas(float loop_bw) {

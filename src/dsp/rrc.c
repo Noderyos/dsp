@@ -13,7 +13,7 @@ typedef struct dsp_rrc_state {
     int ntaps;
 } dsp_rrc_state_t;
 
-void dsp_rrc_process(dsp_block_t *self, size_t num) {
+size_t dsp_rrc_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_rrc_state_t *s = self->state;
 
@@ -28,6 +28,7 @@ void dsp_rrc_process(dsp_block_t *self, size_t num) {
         }
         self->out[n] = re + im * I;
     }
+    return num;
 }
 
 void generate_rrc_taps(float *taps, int ntaps, float beta, float sps) {

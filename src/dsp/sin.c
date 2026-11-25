@@ -12,7 +12,7 @@ typedef struct dsp_sin_state {
     float phase;
 } dsp_sin_state_t;
 
-void dsp_sin_process(dsp_block_t *self, size_t num) {
+size_t dsp_sin_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_sin_state_t *state = self->state;
 
@@ -21,6 +21,7 @@ void dsp_sin_process(dsp_block_t *self, size_t num) {
         state->phase += state->freq / state->samplerate;
         if (state->phase > 1) state->phase -= 1;
     }
+    return num;
 }
 
 dsp_block_t dsp_create_sin(float freq, float samplerate) {

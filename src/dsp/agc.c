@@ -8,7 +8,7 @@ typedef struct dsp_agc_state {
     float rate;
 } dsp_agc_state_t;
 
-void dsp_agc_process(dsp_block_t *self, size_t num) {
+size_t dsp_agc_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_agc_state_t *state = self->state;
 
@@ -16,6 +16,7 @@ void dsp_agc_process(dsp_block_t *self, size_t num) {
         self->out[i] = self->in[i] * state->gain;
         state->gain += state->rate * (0.5f-cabsf(self->out[i]));
     }
+    return num;
 }
 
 dsp_block_t dsp_create_agc(float rate) {

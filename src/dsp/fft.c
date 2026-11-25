@@ -69,7 +69,7 @@ static void fft_radix2(float *re, float *im, size_t n) {
     }
 }
 
-void dsp_fft_process(dsp_block_t *self, size_t num) {
+size_t dsp_fft_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_fft_state_t *s = self->state;
 
@@ -97,6 +97,7 @@ void dsp_fft_process(dsp_block_t *self, size_t num) {
         s->pwr[i] += s->alpha * (pwr - s->pwr[i]);
         s->db[i] = 10.0f * log10f(s->pwr[i] + 1e-24f);
     }
+    return num;
 }
 
 void dsp_fft_render(dsp_ui_block_t *self) {

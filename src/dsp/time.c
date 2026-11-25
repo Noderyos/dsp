@@ -12,7 +12,7 @@ typedef struct dsp_time_state {
     float complex *hist;
 } dsp_time_state_t;
 
-void dsp_time_process(dsp_block_t *self, size_t num) {
+size_t dsp_time_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_time_state_t *s = self->state;
 
@@ -22,6 +22,7 @@ void dsp_time_process(dsp_block_t *self, size_t num) {
         memmove(s->hist, &s->hist[num], (s->num-num)*sizeof(*s->hist));
         memcpy(&s->hist[s->num-num], self->in, num*sizeof(*s->hist));
     }
+    return num;
 }
 
 void dsp_time_render(dsp_ui_block_t *self) {

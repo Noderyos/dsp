@@ -12,7 +12,7 @@
 typedef struct dsp_block dsp_block_t;
 typedef struct dsp_ui_block dsp_ui_block_t;
 
-typedef void (*process_f)(dsp_block_t *self, size_t num);
+typedef size_t (*process_f)(dsp_block_t *self, size_t num);
 typedef void (*render_f)(dsp_ui_block_t *self);
 typedef void (*input_f)(dsp_ui_block_t *self, Vector2 rel_mouse);
 

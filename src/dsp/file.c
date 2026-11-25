@@ -8,11 +8,11 @@ typedef struct dsp_file_state {
     FILE *f;
 } dsp_file_state_t;
 
-void dsp_file_process(dsp_block_t *self, size_t num) {
+size_t dsp_file_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_file_state_t *state = self->state;
 
-    fread(self->out, sizeof(*self->out), num, state->f);
+    return fread(self->out, sizeof(*self->out), num, state->f);
 }
 
 dsp_block_t dsp_create_file(const char *filename) {

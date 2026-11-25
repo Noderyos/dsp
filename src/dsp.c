@@ -52,7 +52,7 @@ long get_micros(void) {
 void dsp_pipeline_run(dsp_pipeline_t *p, size_t num) {
     for (size_t i = 0; i < p->len; i++) {
         long start = get_micros();
-        p->items[i]->process(p->items[i], num);
+        num = p->items[i]->process(p->items[i], num);
         long end = get_micros();
         p->times[i] = 0.1f*(end - start) + 0.9f*p->times[i];
     }
