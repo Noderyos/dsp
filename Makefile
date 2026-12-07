@@ -10,6 +10,7 @@ SRCS=\
 	src/dsp/file.c \
 	src/dsp/agc.c \
 	src/dsp/rrc.c \
+	src/dsp/mm.c \
 	src/dsp/sin.c \
 	src/dsp/time.c \
 	src/dsp/costas.c \
