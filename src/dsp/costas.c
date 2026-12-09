@@ -14,11 +14,14 @@ size_t dsp_costas_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_costas_state_t *state = self->state;
 
+    const float complex *in = self->in;
+    float complex *out = self->out;
+
     for (size_t i = 0; i < num; ++i) {
         float complex vco = cosf(-state->phase) + sinf(-state->phase)*I;
-        self->out[i] = self->in[i] * vco;
+        out[i] = in[i] * vco;
 
-        float error = crealf(self->out[i]) * cimagf(self->out[i]);
+        float error = crealf(out[i]) * cimagf(out[i]);
 
         if (error > 1) error = 1;
 
@@ -38,6 +41,6 @@ dsp_block_t dsp_create_costas(float loop_bw) {
     state->alpha = (2.f*sqrtf(2) * loop_bw) / (1.f + loop_bw * (loop_bw+sqrtf(2)));
     state->beta = (4.f * loop_bw * loop_bw) / (1.f + loop_bw * (loop_bw+sqrtf(2)));
 
-    dsp_block_init(&b, "costas", state, dsp_costas_process);
+    dsp_block_init(&b, "costas", CF32, state, dsp_costas_process);
     return b;
 }

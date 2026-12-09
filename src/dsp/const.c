@@ -15,11 +15,13 @@ size_t dsp_const_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_const_state_t *s = self->state;
 
+    const float complex *in = self->in;
+
     if (num > s->num) {
-        memcpy(s->hist, &self->in[num-s->num], s->num*sizeof(*s->hist));
+        memcpy(s->hist, &in[num-s->num], s->num*sizeof(*s->hist));
     } else {
         memmove(s->hist, &s->hist[num], (s->num-num)*sizeof(*s->hist));
-        memcpy(&s->hist[s->num-num], self->in, num*sizeof(*s->hist));
+        memcpy(&s->hist[s->num-num], in, num*sizeof(*s->hist));
     }
     return num;
 }
@@ -56,6 +58,6 @@ dsp_ui_block_t dsp_create_const(size_t num) {
     state->num = num;
     state->hist = calloc(num, sizeof(*state->hist));
 
-    dsp_ui_block_init(&b, "const", state, dsp_const_process, dsp_const_render, dsp_const_input);
+    dsp_ui_block_init(&b, "const", CF32, state, dsp_const_process, dsp_const_render, dsp_const_input);
     return b;
 }

@@ -29,6 +29,9 @@ size_t dsp_mm_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_mm_state_t *s = self->state;
 
+    const float complex *in = self->in;
+    float complex *out = self->out;
+
     size_t out_idx = 0;
     while (s->in_idx < num) {
         s->s[2] = s->s[1];
@@ -39,12 +42,12 @@ size_t dsp_mm_process(dsp_block_t *self, size_t num) {
         size_t pfb_idx = s->mu * FILT_COUNT;
         float re = 0, im = 0;
         for (int i = 0; i < TAPS_COUNT; ++i) {
-            re += crealf(self->in[s->in_idx + i]) * s->pfb[pfb_idx][i];
-            im += cimagf(self->in[s->in_idx + i]) * s->pfb[pfb_idx][i];
+            re += crealf(in[s->in_idx + i]) * s->pfb[pfb_idx][i];
+            im += cimagf(in[s->in_idx + i]) * s->pfb[pfb_idx][i];
         }
         s->s[0] = re + im*I;
         s->p[0] = slice(s->s[0]);
-        self->out[out_idx++] = s->s[0];
+        out[out_idx++] = s->s[0];
 
         float complex x = s->p[1] * conjf(s->s[0]);
         float complex y = s->p[0] * conjf(s->s[1]);
@@ -107,6 +110,6 @@ dsp_block_t dsp_create_mm(float sps, float sps_rate, float mu_rate) {
     state->pfb = pfb;
     free(taps);
 
-    dsp_block_init(&b, "mm", state, dsp_mm_process);
+    dsp_block_init(&b, "mm", CF32, state, dsp_mm_process);
     return b;
 }

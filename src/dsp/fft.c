@@ -73,11 +73,13 @@ size_t dsp_fft_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_fft_state_t *s = self->state;
 
+    const float complex *in = self->in;
+
     if (num >= s->num) {
-        memcpy(s->hist, &self->in[num - s->num], s->num * sizeof(*s->hist));
+        memcpy(s->hist, &in[num - s->num], s->num * sizeof(*s->hist));
     } else {
         memmove(s->hist, &s->hist[num], (s->num - num) * sizeof(*s->hist));
-        memcpy(&s->hist[s->num - num], self->in, num * sizeof(*s->hist));
+        memcpy(&s->hist[s->num - num], in, num * sizeof(*s->hist));
     }
 
     for (size_t i = 0; i < s->num; i++) {
@@ -192,6 +194,6 @@ dsp_ui_block_t dsp_create_fft(int samplerate, size_t num) {
         state->win[i] = 0.5f * (1.0f - cosf(2.0f * PI * (float)i/(num - 1)));
     }
 
-    dsp_ui_block_init(&b, "fft", state, dsp_fft_process, dsp_fft_render, dsp_fft_input);
+    dsp_ui_block_init(&b, "fft", CF32, state, dsp_fft_process, dsp_fft_render, dsp_fft_input);
     return b;
 }

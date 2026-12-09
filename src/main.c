@@ -52,7 +52,7 @@ int main(void) {
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(800, 600, "dsp");
-    SetTargetFPS(200);
+    SetTargetFPS(60);
 
     int underflow;
     float real_rate = 0;

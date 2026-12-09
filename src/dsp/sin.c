@@ -16,8 +16,10 @@ size_t dsp_sin_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_sin_state_t *state = self->state;
 
+    float complex *out = self->out;
+
     for (size_t i = 0; i < num; ++i) {
-        self->out[i] = cosf(2*M_PI*state->phase) + I * sinf(2*M_PI*state->phase);
+        out[i] = cosf(2*M_PI*state->phase) + I * sinf(2*M_PI*state->phase);
         state->phase += state->freq / state->samplerate;
         if (state->phase > 1) state->phase -= 1;
     }
@@ -31,6 +33,6 @@ dsp_block_t dsp_create_sin(float freq, float samplerate) {
     state->freq = freq;
     state->samplerate = samplerate;
 
-    dsp_block_init(&b, "sin", state, dsp_sin_process);
+    dsp_block_init(&b, "sin", CF32, state, dsp_sin_process);
     return b;
 }

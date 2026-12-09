@@ -17,16 +17,19 @@ size_t dsp_rrc_process(dsp_block_t *self, size_t num) {
     assert(num < MAX_BLOCK_SIZE);
     dsp_rrc_state_t *s = self->state;
 
+    const float complex *in = self->in;
+    float complex *out = self->out;
+
     for (size_t n = 0; n < num; ++n) {
         memmove(s->hist, &s->hist[1], (s->ntaps - 1)*sizeof(*s->hist));
-        s->hist[s->ntaps-1] = self->in[n];
+        s->hist[s->ntaps-1] = in[n];
 
         float re = 0, im = 0;
         for (int i = 0; i < s->ntaps; ++i) {
             re += crealf(s->hist[i]) * s->taps[i];
             im += cimagf(s->hist[i]) * s->taps[i];
         }
-        self->out[n] = re + im * I;
+        out[n] = re + im * I;
     }
     return num;
 }
@@ -72,6 +75,6 @@ dsp_block_t dsp_create_rrc(float beta, float sps, int span) {
     state->hist = hist;
     state->ntaps = ntaps;
 
-    dsp_block_init(&b, "rrc", state, dsp_rrc_process);
+    dsp_block_init(&b, "rrc", CF32, state, dsp_rrc_process);
     return b;
 }

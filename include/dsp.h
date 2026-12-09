@@ -3,6 +3,7 @@
 
 #include <complex.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include "raylib.h"
 
@@ -16,12 +17,17 @@ typedef size_t (*process_f)(dsp_block_t *self, size_t num);
 typedef void (*render_f)(dsp_ui_block_t *self);
 typedef void (*input_f)(dsp_ui_block_t *self, Vector2 rel_mouse);
 
+typedef enum out_type {
+    CF32 = 8,
+    U8 = 1
+} out_type_t;
+
 struct dsp_block {
     char name[16];
     void *state;
     process_f process;
-    const float complex *in;
-    float complex *out;
+    const void *in;
+    void *out;
 };
 
 struct dsp_ui_block {
@@ -45,9 +51,9 @@ typedef struct dsp_ui_pipeline {
     size_t len;
 } dsp_ui_pipeline_t;
 
-void dsp_block_init(dsp_block_t *b, const char *name, void *state, process_f p);
+void dsp_block_init(dsp_block_t *b, const char *name, out_type_t t, void *state, process_f p);
 void dsp_ui_block_init(
-    dsp_ui_block_t *b, const char *name, void *state,
+    dsp_ui_block_t *b, const char *name, out_type_t t, void *state,
     process_f p, render_f r, input_f i
 );
 void dsp_block_free(dsp_block_t *b);

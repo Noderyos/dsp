@@ -8,18 +8,19 @@
 #include "raymath.h"
 #include "rlgl.h"
 
-void dsp_block_init(dsp_block_t *b, const char *name, void *state, process_f p) {
+void dsp_block_init(dsp_block_t *b, const char *name, out_type_t t, void *state, process_f p) {
     strncpy(b->name, name, 15);
     b->state = state;
     b->process = p;
-    b->out = calloc(MAX_BLOCK_SIZE, sizeof(*b->out));
+    assert((t == CF32 || t == U8) && "Invalid output type");
+    b->out = calloc(MAX_BLOCK_SIZE, t);
 }
 
 void dsp_ui_block_init(
-    dsp_ui_block_t *b, const char *name, void *state,
+    dsp_ui_block_t *b, const char *name, out_type_t t, void *state,
     process_f p, render_f r, input_f i
 ) {
-    dsp_block_init(&b->b, name, state, p);
+    dsp_block_init(&b->b, name, t, state, p);
     b->render = r;
     b->input = i;
     b->ui.pos = (Vector2){.x = 0, .y = 0};
