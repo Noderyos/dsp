@@ -13,6 +13,8 @@ SRCS=\
 	src/dsp/mm.c \
 	src/dsp/sin.c \
 	src/dsp/time.c \
+	src/dsp/slice.c \
+	src/dsp/viterbi.c \
 	src/dsp/costas.c \
 
 OBJS=$(patsubst %.c,obj/%.o,$(SRCS))
